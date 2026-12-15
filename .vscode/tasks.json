@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build Phase 1",
+      "type": "shell",
+      "command": "mkdir -p build && clang++ -std=c++11 -Wall -Wextra -pedantic core/*.cpp console/main.cpp -o build/dormitory",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Run Phase 1",
+      "type": "shell",
+      "command": "./build/dormitory",
+      "dependsOn": "Build Phase 1",
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    }
+  ]
+}
