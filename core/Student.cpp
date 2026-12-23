@@ -1,6 +1,9 @@
+
 #include "Student.h"
-#include <ostream>
 #include "UniversityError.h"
+
+#include <ostream>
+#include <string>
 
 int Student::majorCounters[3] = {0, 0, 0};
 
@@ -26,42 +29,194 @@ std::string Student::generateStudentID(int majorCode)
     return id;
 }
 
-
-Student::Student()
+Student::Student() : Person()
 {
-    nationalID = "";
-    fullName = "";
     gender = M;
-    phoneNumber = "";
     entranceRank = 0;
     majorCode = 0;
     status = Registered;
     studentID = "";
+
+    docs[0] = nullptr;
+    docs[1] = nullptr;
+    documentCount = 0;
+}
+
+Student::Student(const Student& other)
+    : Person(other)
+{
+    gender = other.gender;
+    entranceRank = other.entranceRank;
+    majorCode = other.majorCode;
+    status = other.status;
+    studentID = other.studentID;
+
+    docs[0] = nullptr;
+    docs[1] = nullptr;
+    documentCount = other.documentCount;
+
+    try
+    {
+        if (other.docs[0] != nullptr)
+            docs[0] = other.docs[0]->clone();
+
+        if (other.docs[1] != nullptr)
+            docs[1] = other.docs[1]->clone();
+    }
+    catch (...)
+    {
+        delete docs[0];
+        delete docs[1];
+        throw;
+    }
+}
+
+Student& Student::operator=(const Student& other)
+{
+    if (this == &other)
+        return *this;
+
+    Document* newDocs[2] = {nullptr, nullptr};
+
+    try
+    {
+        if (other.docs[0] != nullptr)
+            newDocs[0] = other.docs[0]->clone();
+
+        if (other.docs[1] != nullptr)
+            newDocs[1] = other.docs[1]->clone();
+    }
+    catch (...)
+    {
+        delete newDocs[0];
+        delete newDocs[1];
+        throw;
+    }
+
+    delete docs[0];
+    delete docs[1];
+
+    Person::operator=(other);
+
+    gender = other.gender;
+    entranceRank = other.entranceRank;
+    majorCode = other.majorCode;
+    status = other.status;
+    studentID = other.studentID;
+
+    docs[0] = newDocs[0];
+    docs[1] = newDocs[1];
+    documentCount = other.documentCount;
+
+    return *this;
+}
+
+
+
+Student::~Student()
+{
+    delete docs[0];
+    delete docs[1];
 }
 
 void Student::setNationalID(const std::string& id)
 {
-    nationalID = id;
+    Person::setNationalID(id);
 }
 
 std::string Student::getNationalID() const
 {
-    return nationalID;
+    return Person::getNationalID();
 }
+
 
 void Student::setFullName(const std::string& name)
 {
-    if (name.find_first_not_of(" \t\n\r") == std::string::npos) {
+    if (name.find_first_not_of(" \t\n\r") == std::string::npos)
+    {
         throw UniversityError("Full name cannot be empty");
     }
 
-    fullName = name;
+    Person::setFullName(name);
 }
 
 std::string Student::getFullName() const
 {
-    return fullName;
+    return Person::getFullName();
 }
+
+
+void Student::setPhoneNumber(const std::string& phone)
+{
+    Person::setPhoneNumber(phone);
+}
+
+std::string Student::getPhoneNumber() const
+{
+    return Person::getPhoneNumber();
+}
+
+
+
+void Student::addDocument(Document* document)
+{
+    if (document == nullptr)
+        throw UniversityError("Document cannot be null");
+
+    int index = -1;
+
+    if (document->getType() == "NationalCard")
+        index = 0;
+    else if (document->getType() == "Diploma")
+        index = 1;
+
+    if (index == -1)
+        throw UniversityError("Unknown document type");
+
+    if (docs[index] == document)
+      return;
+
+    if (docs[index] == nullptr)
+        documentCount++;
+    else
+        delete docs[index];
+
+    docs[index] = document;
+}
+
+
+const Document* Student::getDocument(int index) const
+{
+    if (index < 0 || index >= 2)
+        return nullptr;
+
+    return docs[index];
+}
+
+
+int Student::getDocumentCount() const
+{
+    return documentCount;
+}
+
+
+bool Student::hasValidDocuments() const
+{
+    if (docs[0] == nullptr || docs[1] == nullptr)
+        return false;
+
+    return docs[0]->isValid(*this) &&
+           docs[1]->isValid(*this);
+}
+
+
+
+std::string Student::getRole() const
+{
+    return "Student";
+}
+
+
 
 void Student::setGender(Gender g)
 {
@@ -71,16 +226,6 @@ void Student::setGender(Gender g)
 Gender Student::getGender() const
 {
     return gender;
-}
-
-void Student::setPhoneNumber(const std::string& phone)
-{
-    phoneNumber = phone;
-}
-
-std::string Student::getPhoneNumber() const
-{
-    return phoneNumber;
 }
 
 void Student::setEntranceRank(int rank)
@@ -103,6 +248,8 @@ int Student::getMajorCode() const
     return majorCode;
 }
 
+
+
 void Student::setStatus(Status s)
 {
     status = s;
@@ -112,6 +259,8 @@ Status Student::getStatus() const
 {
     return status;
 }
+
+
 
 void Student::setStudentID(const std::string& id)
 {
@@ -123,9 +272,11 @@ std::string Student::getStudentID() const
     return studentID;
 }
 
+
+
 bool Student::operator==(const Student& other) const
 {
-    return nationalID == other.nationalID;
+    return getNationalID() == other.getNationalID();
 }
 
 bool Student::operator<(const Student& other) const
@@ -133,16 +284,19 @@ bool Student::operator<(const Student& other) const
     return entranceRank < other.entranceRank;
 }
 
+
+
 std::ostream& operator<<(std::ostream& os, const Student& student)
 {
-    os << "National ID: " << student.nationalID
-       << " | Name: " << student.fullName
+    os << "National ID: " << student.getNationalID()
+       << " | Name: " << student.getFullName()
        << " | Gender: " << (student.gender == M ? "M" : "F")
-       << " | Phone: " << student.phoneNumber
+       << " | Phone: " << student.getPhoneNumber()
        << " | Rank: " << student.entranceRank
        << " | Major: " << student.majorCode
-       << " | Status: " << (student.status == Registered ? "Registered" :
-                              student.status == Confirmed ? "Confirmed" : "Rejected")
+       << " | Status: "
+       << (student.status == Registered ? "Registered" :
+           student.status == Confirmed ? "Confirmed" : "Rejected")
        << " | Student ID: " << student.studentID;
 
     return os;

@@ -56,3 +56,7 @@ bool Diploma::isValid(const Student& student) const
            gpa <= 20.0 &&
            (graduationYear == 1404 || graduationYear == 1405);
 }
+Document* Diploma::clone() const
+{
+    return new Diploma(*this);
+}

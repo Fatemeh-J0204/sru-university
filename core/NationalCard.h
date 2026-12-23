@@ -21,6 +21,7 @@ public:
     std::string getType() const override;
     std::string describe() const override;
     bool isValid(const Student& student) const override;
+    Document* clone() const override;
 };
 
 #endif

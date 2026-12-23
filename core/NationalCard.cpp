@@ -40,3 +40,7 @@ bool NationalCard::isValid(const Student& student) const
 {
     return nationalID == student.getNationalID();
 }
+Document* NationalCard::clone() const
+{
+    return new NationalCard(*this);
+}
