@@ -10,7 +10,7 @@ class UniversitySystem
 {
 private:
     Major majors[3];
-    Student* students;
+    Student** students;
     int studentCapacity;
     Dormitory boys;
     Dormitory girls;

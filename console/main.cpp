@@ -6,29 +6,38 @@
 #include "../core/Employee.h"
 #include <iostream>
 #include <limits>
+#include <sstream>
+#include <cmath>
 #include <string>
 
 namespace {
-bool readInt(const std::string& prompt, int& value)
-{
-    std::cout << prompt;
-    if (std::cin >> value) {
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        return true;
-    }
-    if (std::cin.eof()) return false;
-    std::cin.clear();
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    std::cout << "Invalid number. Please try again.\n";
-    return false;
-}
+struct InputEnded {};
 
 std::string readLine(const std::string& prompt)
 {
-    std::string value;
     std::cout << prompt;
-    std::getline(std::cin, value);
+    std::string value;
+    if (!std::getline(std::cin, value)) throw InputEnded();
     return value;
+}
+
+template <typename T>
+bool readNumber(const std::string& prompt, T& value)
+{
+    std::istringstream input(readLine(prompt));
+    T parsed;
+    if (!(input >> parsed)) return false;
+    input >> std::ws;
+    if (!input.eof()) return false;
+    value = parsed;
+    return true;
+}
+
+bool readInt(const std::string& prompt, int& value)
+{
+    if (readNumber(prompt, value)) return true;
+    std::cout << "Invalid number. Please try again.\n";
+    return false;
 }
 
 int askMajor()
@@ -36,13 +45,16 @@ int askMajor()
     int code;
     while (true) {
         std::cout << "Available majors: 11 (Computer Engineering), 12 (Electrical Engineering), 13 (Mechanical Engineering)\n";
-        if (readInt("Major code: ", code)) return code;
+        if (readInt("Major code: ", code)) {
+            if (code >= 11 && code <= 13) return code;
+            std::cout << "Invalid major code.\n";
+        }
         if (std::cin.eof()) return -1;
     }
 }
 }
 
-int main()
+int main() try
 {
     Employee employee;
     employee.setEmployeeCode(readLine("Employee code: "));
@@ -130,18 +142,10 @@ int main()
                 } else if (type == "D" || type == "d") {
                     int year;
                     double gpa;
-                    std::cout << "GPA: ";
-                    if (!(std::cin >> gpa)) {
-                        if (std::cin.eof()) break;
-                        std::cin.clear();
-                        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                        throw UniversityError("Invalid GPA");
-                    }
-                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                    if (!readInt("Graduation year: ", year)) {
-                        if (std::cin.eof()) break;
-                        throw UniversityError("Invalid graduation year");
-                    }
+                    if (!readNumber("GPA: ", gpa) || !std::isfinite(gpa) || gpa < 0 || gpa > 20)
+                        throw UniversityError("GPA must be a number between 0 and 20");
+                    if (!readInt("Graduation year: ", year) || (year != 1404 && year != 1405))
+                        throw UniversityError("Graduation year must be 1404 or 1405");
                     system.addDocument(id, new Diploma(gpa, year));
                 } else throw UniversityError("Choose N or D");
                 std::cout << "Document saved.\n";
@@ -164,5 +168,11 @@ int main()
         }
     }
     std::cout << "Goodbye.\n";
+    return 0;
+}
+
+catch (const InputEnded&)
+{
+    std::cout << "\nInput ended. Goodbye.\n";
     return 0;
 }
