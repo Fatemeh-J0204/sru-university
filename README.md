@@ -1,22 +1,27 @@
-# SRTTU Intake System - Phase 1
+# SRTTU Lavizan - University Intake System (Phase 2)
 
-Console implementation for the first phase of the dormitory intake project.
+A C++ console-based university intake and dormitory management system developed for Shahid Rajaee Teacher Training University.
 
-## Open in VS Code
+## Project Structure
 
-Open the `dormitory` folder in VS Code (`File > Open Folder...`). The C++ source files are in `core/` and the console entry point is in `console/main.cpp`.
+- `core/` — Core classes and business logic.
+- `console/main.cpp` — Console application entry point.
+- `.vscode/` — VS Code build and run task configurations.
 
-## Build and run
+## Build and Run
 
-The provided VS Code tasks use `clang++` and C++11. On macOS, install the Xcode Command Line Tools if `clang++` is unavailable:
+The project uses C++11.
 
-```sh
-xcode-select --install
+### Windows (GCC)
+
+From the project root, run:
+
+```powershell
+g++ -std=c++11 -Wall -Wextra -pedantic core/*.cpp console/main.cpp -o dormitory.exe
+.\dormitory.exe
 ```
 
-In VS Code, choose **Terminal > Run Build Task** to compile, or choose **Terminal > Run Task > Run Phase 1** to compile and start the program.
-
-To build manually from this folder:
+### macOS / Linux (Clang)
 
 ```sh
 mkdir -p build
@@ -24,70 +29,107 @@ clang++ -std=c++11 -Wall -Wextra -pedantic core/*.cpp console/main.cpp -o build/
 ./build/dormitory
 ```
 
-## Phase 1 features
+## Phase 1 Features
 
-- Register students with input validation and fixed major capacities.
-- Confirm or reject registered students and generate student IDs on confirmation.
-- Search by national ID and list students.
-- Sort confirmed students by entrance rank and place them in fixed-size sections.
-- Show confirmed-student count, average rank, and best rank for each major.
+- Student registration and input validation.
+- Student confirmation and rejection.
+- Student ID generation.
+- Student search and listing.
+- Major-based student grouping.
+- Admission reports.
 
-The implementation uses fixed-size arrays and does not include inheritance, dynamic allocation, documents, dorm allocation, CSV storage, or a graphical interface, as required for Phase 1.
+## Phase 2 Features
 
-## Team members and work split
+- Abstract `Person` base class.
+- `Student` and `Employee` classes derived from `Person`.
+- Abstract `Document` class and specialized document types:
+  - `NationalCard`
+  - `Diploma`
+- Document validation for student admission.
+- Deep copying of student documents using the Rule of Three.
+- Dynamic student management.
+- Dormitory allocation and waiting-list management.
+- Extended exception handling.
 
-Fill in the actual names and student numbers before submitting.
+## Team Members and Work Split
 
-| Member | Student number | Work completed |
+| Member | Student number | Work completed / responsibility |
 | --- | --- | --- |
-| Fatemeh | 4041231032 | `Student`, `Major`, `Section`, and `UniversityError` base classes |
-| Sadra | 4041231093 | `UniversitySystem` and the console menu in `main.cpp` |
+| Fatemeh | 4041231032 | `Person`, `Employee`, `Document`, `NationalCard`, `Diploma`, `Student`, and README |
+| Sadra | 4041231093 | Derived error classes, `UniversitySystem`, `Dormitory`, and `main.cpp` |
 
-## Class diagram
+## Class Diagram
+
+The following diagram shows the main class relationships planned for Phase 2. The final integrated diagram may be adjusted to match the completed implementation.
 
 ```mermaid
 classDiagram
-    class Student {
+    class Person {
+      <<abstract>>
       -string nationalID
       -string fullName
-      -Gender gender
       -string phoneNumber
+      +getRole() string*
+    }
+
+    class Student {
+      -Gender gender
       -int entranceRank
       -int majorCode
       -Status status
       -string studentID
-      +operator==(Student) bool
-      +operator<(Student) bool
-      +generateStudentID(int) string
+      -Document* docs[2]
+      -int documentCount
+      +addDocument(Document*) void
+      +hasValidDocuments() bool
+      +getRole() string
     }
-    class Major {
-      -int majorCode
-      -string majorName
-      -int capacity
+
+    class Employee {
+      -string employeeCode
+      +getRole() string
     }
-    class Section {
-      -string groupID
-      -Student students[20]
-      -int studentCount
-      +operator+=(Student) Section&
+
+    class Document {
+      <<abstract>>
+      +getType() string*
+      +describe() string*
+      +isValid(Student) bool*
+      +clone() Document*
     }
-    class UniversityError {
-      -string message
-      +getMessage() string
+
+    class NationalCard {
+      -string nationalID
+      +isValid(Student) bool
+      +clone() Document*
     }
-    class UniversitySystem {
-      -Major majors[3]
-      -Student students[100]
-      -int studentCount
-      +registerStudent(Student) void
-      +confirmStudent(string) void
-      +rejectStudent(string) void
-      +buildSections(int) void
-      +printMajorReport(ostream) void
+
+    class Diploma {
+      -double gpa
+      -int graduationYear
+      +isValid(Student) bool
+      +clone() Document*
     }
-    UniversitySystem o-- Major : stores 3
-    UniversitySystem o-- Student : stores up to 100
-    Section o-- Student : stores up to 20
-    UniversitySystem ..> UniversityError : throws
-    Section ..> UniversityError : throws
+
+    class UniversitySystem
+    class Dormitory
+    class UniversityError
+    class InvalidInputError
+    class NotFoundError
+    class OperationError
+
+    Person <|-- Student
+    Person <|-- Employee
+    Document <|-- NationalCard
+    Document <|-- Diploma
+    Student *-- Document : owns up to 2
+    UniversityError <|-- InvalidInputError
+    UniversityError <|-- NotFoundError
+    UniversityError <|-- OperationError
+    UniversitySystem --> Student
+    UniversitySystem --> Dormitory
 ```
+
+## Development Status
+
+Phase 2 is being developed and integrated by the team. The final build and complete feature tests will be performed after both members' changes are integrated.
