@@ -1,6 +1,9 @@
 #include "../core/UniversitySystem.h"
 #include "../core/UniversityError.h"
 
+#include "../core/NationalCard.h"
+#include "../core/Diploma.h"
+#include "../core/Employee.h"
 #include <iostream>
 #include <limits>
 #include <string>
@@ -41,13 +44,20 @@ int askMajor()
 
 int main()
 {
+    Employee employee;
+    employee.setEmployeeCode(readLine("Employee code: "));
+    if (std::cin.eof()) return 0;
+    if (employee.getEmployeeCode().empty() || readLine("Password: ") != "admin") {
+        std::cout << "Login failed.\n";
+        return 0;
+    }
     UniversitySystem system;
     bool running = true;
     while (running) {
         std::cout << "\n=== SRTTU Lavizan - University Intake System (405) ===\n"
                   << "1. Register Student\n2. Confirm / Reject Student\n"
                   << "3. Search & List Students\n4. Build & Show Sections\n"
-                  << "5. Major Report\n0. Exit\n";
+                  << "5. Major Report\n6. Add Document\n7. Allocate Lavizan Dorms\n0. Exit\n";
         int option;
         if (!readInt("Select: ", option)) {
             if (std::cin.eof()) break;
@@ -71,6 +81,10 @@ int main()
                 int majorCode = askMajor();
                 if (majorCode < 0) return 0;
                 s.setMajorCode(majorCode);
+                std::string dorm = readLine("Request dormitory (Y/N): ");
+                if (dorm == "Y" || dorm == "y") s.setWantsDorm(true);
+                else if (dorm == "N" || dorm == "n") s.setWantsDorm(false);
+                else throw UniversityError("Enter Y or N");
                 system.registerStudent(s);
                 std::cout << "Student registered successfully. Status: Registered\n";
             } else if (option == 2) {
@@ -107,8 +121,41 @@ int main()
                         std::cout << "  " << sections[i].getStudent(j) << '\n';
                 }
             } else if (option == 5) system.printMajorReport(std::cout);
-            else if (option == 0) running = false;
-            else std::cout << "Unknown option. Please choose 0-5.\n";
+            else if (option == 6) {
+                std::string id = readLine("Student national ID: ");
+                std::string type = readLine("National card (N) or diploma (D): ");
+                if (type == "N" || type == "n") {
+                    std::string card = readLine("Card national ID: ");
+                    system.addDocument(id, new NationalCard(card));
+                } else if (type == "D" || type == "d") {
+                    int year;
+                    double gpa;
+                    std::cout << "GPA: ";
+                    if (!(std::cin >> gpa)) {
+                        if (std::cin.eof()) break;
+                        std::cin.clear();
+                        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                        throw UniversityError("Invalid GPA");
+                    }
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    if (!readInt("Graduation year: ", year)) {
+                        if (std::cin.eof()) break;
+                        throw UniversityError("Invalid graduation year");
+                    }
+                    system.addDocument(id, new Diploma(gpa, year));
+                } else throw UniversityError("Choose N or D");
+                std::cout << "Document saved.\n";
+            } else if (option == 7) {
+                system.allocateDorms();
+                for (int i = 0; i < 2; ++i) {
+                    const Dormitory& dorm = system.getDormitory(i == 0 ? M : F);
+                    std::cout << dorm.getName() << "\nAccepted:\n";
+                    for (const auto& id : dorm.getAccepted()) std::cout << "  " << id << '\n';
+                    std::cout << "Waiting list:\n";
+                    for (const auto& id : dorm.getWaiting()) std::cout << "  " << id << '\n';
+                }
+            } else if (option == 0) running = false;
+            else std::cout << "Unknown option. Please choose 0-7.\n";
         } catch (const UniversityError& error) {
             std::cout << "Error: " << error.getMessage() << '\n';
         }

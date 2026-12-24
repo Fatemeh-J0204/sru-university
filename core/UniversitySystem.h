@@ -4,12 +4,16 @@
 #include "Major.h"
 #include "Section.h"
 #include "Student.h"
+#include "Dormitory.h"
 
 class UniversitySystem
 {
 private:
     Major majors[3];
-    Student students[100];
+    Student* students;
+    int studentCapacity;
+    Dormitory boys;
+    Dormitory girls;
     int studentCount;
 
     int findStudentIndex(const std::string& nationalID) const;
@@ -19,6 +23,12 @@ private:
 
 public:
     UniversitySystem();
+    UniversitySystem(const UniversitySystem& other);
+    UniversitySystem& operator=(const UniversitySystem& other);
+    ~UniversitySystem();
+    void addDocument(const std::string& id, Document* document);
+    void allocateDorms();
+    const Dormitory& getDormitory(Gender gender) const;
 
     int getStudentCount() const;
     int getMajorCount() const;
