@@ -4,6 +4,9 @@
 #include "../core/OperationError.h"
 #include "../core/NotFoundError.h"
 #include <cassert>
+#include <climits>
+#include <sstream>
+#include <iomanip>
 #include <string>
 
 int main() {
@@ -46,4 +49,33 @@ int main() {
     try { system.addDocument("0000000000", new Diploma(18, 1405)); }
     catch (const NotFoundError&) { missing = true; }
     assert(missing);
+
+    // Large valid ranks must not overflow the report's sum.
+    UniversitySystem largeRanks;
+    for (int i = 0; i < 2; ++i) {
+        Student s;
+        const std::string id = std::to_string(2000000000 + i);
+        s.setNationalID(id);
+        s.setFullName("Test Student");
+        s.setPhoneNumber("09123456789");
+        s.setGender(F);
+        s.setEntranceRank(INT_MAX);
+        s.setMajorCode(11);
+        s.setWantsDorm(true);
+        largeRanks.registerStudent(s);
+        largeRanks.addDocument(id, new NationalCard(id));
+        largeRanks.addDocument(id, new Diploma(11, 1405));
+        bool invalid = false;
+        try { largeRanks.confirmStudent(id); }
+        catch (const OperationError&) { invalid = true; }
+        assert(invalid);
+        largeRanks.addDocument(id, new Diploma(20, 1404));
+        largeRanks.confirmStudent(id);
+    }
+    largeRanks.allocateDorms();
+    assert(largeRanks.getDormitory(F).getAccepted().size() == 2);
+    std::ostringstream report;
+    report << std::fixed << std::setprecision(0);
+    largeRanks.printMajorReport(report);
+    assert(report.str().find("Average rank: 2147483647") != std::string::npos);
 }

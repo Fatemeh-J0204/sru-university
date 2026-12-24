@@ -76,6 +76,10 @@ void UniversitySystem::registerStudent(const Student& input)
 {
     validateStudent(input);
     if (findStudentIndex(input.getNationalID()) >= 0) throw OperationError("A student with this national ID already exists");
+    if (activeCountForMajor(input.getMajorCode()) >= majors[findMajorIndex(input.getMajorCode())].getCapacity())
+        throw OperationError("Major capacity is full");
+    // Copy before growing storage because input may refer to an existing student.
+    Student student = input;
     if (studentCount == studentCapacity) {
         std::unique_ptr<Student[]> expanded(new Student[studentCapacity * 2]);
         for (int i = 0; i < studentCount; ++i) expanded[i] = students[i];
@@ -83,12 +87,10 @@ void UniversitySystem::registerStudent(const Student& input)
         students = expanded.release();
         studentCapacity *= 2;
     }
-    if (activeCountForMajor(input.getMajorCode()) >= majors[findMajorIndex(input.getMajorCode())].getCapacity())
-        throw OperationError("Major capacity is full");
-    Student student = input;
     student.setStatus(Registered);
     student.setStudentID("");
-    students[studentCount++] = student;
+    students[studentCount] = student;
+    ++studentCount;
 }
 
 void UniversitySystem::confirmStudent(const std::string& id)
@@ -145,7 +147,8 @@ void UniversitySystem::printStudents(std::ostream& out) const
 void UniversitySystem::printMajorReport(std::ostream& out) const
 {
     for (int m = 0; m < 3; ++m) {
-        int count = 0, sum = 0, best = 0;
+        int count = 0, best = 0;
+        long long sum = 0;
         for (int i = 0; i < studentCount; ++i) {
             const Student& s = students[i];
             if (s.getMajorCode() == majors[m].getMajorCode() && s.getStatus() == Confirmed) {

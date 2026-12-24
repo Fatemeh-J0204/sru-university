@@ -79,38 +79,23 @@ Student& Student::operator=(const Student& other)
     if (this == &other)
         return *this;
 
-    Document* newDocs[2] = {nullptr, nullptr};
-
-    try
-    {
-        if (other.docs[0] != nullptr)
-            newDocs[0] = other.docs[0]->clone();
-
-        if (other.docs[1] != nullptr)
-            newDocs[1] = other.docs[1]->clone();
+    // Clone first so a failed copy cannot leave dangling document pointers.
+    Student copy(other);
+    Person::operator=(copy);
+    studentID.swap(copy.studentID);
+    wantsDorm = copy.wantsDorm;
+    gender = copy.gender;
+    entranceRank = copy.entranceRank;
+    majorCode = copy.majorCode;
+    status = copy.status;
+    for (int i = 0; i < 2; ++i) {
+        Document* previous = docs[i];
+        docs[i] = copy.docs[i];
+        copy.docs[i] = previous;
     }
-    catch (...)
-    {
-        delete newDocs[0];
-        delete newDocs[1];
-        throw;
-    }
-
-    delete docs[0];
-    delete docs[1];
-
-    Person::operator=(other);
-
-    wantsDorm = other.wantsDorm;
-    gender = other.gender;
-    entranceRank = other.entranceRank;
-    majorCode = other.majorCode;
-    status = other.status;
-    studentID = other.studentID;
-
-    docs[0] = newDocs[0];
-    docs[1] = newDocs[1];
-    documentCount = other.documentCount;
+    int previousCount = documentCount;
+    documentCount = copy.documentCount;
+    copy.documentCount = previousCount;
 
     return *this;
 }
