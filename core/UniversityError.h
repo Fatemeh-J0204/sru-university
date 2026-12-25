@@ -1,16 +1,11 @@
 #ifndef UNIVERSITYERROR_H
 #define UNIVERSITYERROR_H
-
 #include <string>
-
-class UniversityError
-{
-private:
+class UniversityError {
     std::string message;
-
 public:
-    UniversityError(const std::string& msg);
+    explicit UniversityError(const std::string& msg);
+    virtual ~UniversityError();
     std::string getMessage() const;
 };
-
 #endif

@@ -1,8 +1,11 @@
+
 #ifndef STUDENT_H
 #define STUDENT_H
+
 #include <string>
 #include <iosfwd>
-
+#include "Person.h"
+#include "Document.h"
 
 enum Gender
 {
@@ -17,29 +20,45 @@ enum Status
     Rejected
 };
 
-class Student
+class Student : public Person
 {
 private:
+    bool wantsDorm;
+    Gender gender;
+    int entranceRank;
+    int majorCode;
+    Status status;
+    std::string studentID;
 
- std::string nationalID;
- std::string fullName;
- Gender gender;
- std::string phoneNumber;
- int entranceRank;
- int majorCode;
- Status status;
- std::string studentID;
- static int majorCounters[3];
+    static int majorCounters[3];
+
+    Document* docs[2];
+    int documentCount;
 
 public:
     Student();
+    Student(const Student& other);
+    Student& operator=(const Student& other);
+    ~Student();
+
+
+    void addDocument(Document* document);
+    const Document* getDocument(int index) const;
+    int getDocumentCount() const;
+    bool hasValidDocuments() const;
+
+
+    std::string getRole() const override;
+
 
     void setNationalID(const std::string& id);
     std::string getNationalID() const;
 
-    void setFullName(const std::string& name);
+    void setFullName(const std::string& name) override;
     std::string getFullName() const;
 
+    void setWantsDorm(bool value);
+    bool getWantsDorm() const;
     void setGender(Gender g);
     Gender getGender() const;
 
@@ -57,12 +76,13 @@ public:
 
     void setStudentID(const std::string& id);
     std::string getStudentID() const;
+
     bool operator==(const Student& other) const;
     bool operator<(const Student& other) const;
 
     friend std::ostream& operator<<(std::ostream& os, const Student& student);
-    static std::string generateStudentID(int majorCode);
 
+    static std::string generateStudentID(int majorCode);
 };
 
 #endif
