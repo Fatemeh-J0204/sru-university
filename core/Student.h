@@ -23,6 +23,7 @@ enum Status
 class Student : public Person
 {
 private:
+    bool wantsDorm;
     Gender gender;
     int entranceRank;
     int majorCode;
@@ -56,6 +57,8 @@ public:
     void setFullName(const std::string& name) override;
     std::string getFullName() const;
 
+    void setWantsDorm(bool value);
+    bool getWantsDorm() const;
     void setGender(Gender g);
     Gender getGender() const;
 

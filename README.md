@@ -1,27 +1,10 @@
-# SRTTU Lavizan - University Intake System (Phase 2)
+# SRTTU Lavizan — Phase 2
 
-A C++ console-based university intake and dormitory management system developed for Shahid Rajaee Teacher Training University.
-
-## Project Structure
-
-- `core/` — Core classes and business logic.
-- `console/main.cpp` — Console application entry point.
-- `.vscode/` — VS Code build and run task configurations.
+C++11 console system for student intake, class grouping and Lavizan dormitory allocation.
 
 ## Build and Run
 
-The project uses C++11.
-
-### Windows (GCC)
-
-From the project root, run:
-
-```powershell
-g++ -std=c++11 -Wall -Wextra -pedantic core/*.cpp console/main.cpp -o dormitory.exe
-.\dormitory.exe
-```
-
-### macOS / Linux (Clang)
+From this directory on macOS or Linux:
 
 ```sh
 mkdir -p build
@@ -29,95 +12,38 @@ clang++ -std=c++11 -Wall -Wextra -pedantic core/*.cpp console/main.cpp -o build/
 ./build/dormitory
 ```
 
-## Phase 1 Features
+Use a nonempty employee code and the demo password `admin`. This is a classroom demonstration login.
 
-- Student registration and input validation.
-- Student confirmation and rejection.
-- Student ID generation.
-- Student search and listing.
-- Major-based student grouping.
-- Admission reports.
+## Features
 
-## Phase 2 Features
+- Phase 1 registration, confirmation/rejection, search, class groups and major reports.
+- Abstract Person and Document classes with derived Student, Employee, NationalCard and Diploma.
+- Add a national card and diploma using menu option 6. Confirmation requires both documents to be valid.
+- National card ID must match the student ID number. Diploma GPA must be 12–20 and graduation year 1404 or 1405.
+- Student storage grows dynamically. Student documents are deep copied, and Student and UniversitySystem implement the Rule of Three.
+- Option 7 allocates confirmed applicants by ascending entrance rank to Lavizan-Boys and Lavizan-Girls, each with 20 places. Remaining applicants enter the waiting list. Ties use registration order. Run allocation again after changing student status.
+- InvalidInputError, NotFoundError and OperationError derive from UniversityError.
 
-- Abstract `Person` base class.
-- `Student` and `Employee` classes derived from `Person`.
-- Abstract `Document` class and specialized document types:
-  - `NationalCard`
-  - `Diploma`
-- Document validation for student admission.
-- Deep copying of student documents using the Rule of Three.
-- Dynamic student management.
-- Dormitory allocation and waiting-list management.
-- Extended exception handling.
+## Tests
 
-## Team Members and Work Split
+```sh
+clang++ -std=c++11 -Wall -Wextra -pedantic core/*.cpp tests/phase2_test.cpp -o build/phase2_test
+./build/phase2_test
+```
 
-| Member | Student number | Work completed / responsibility |
+The test covers document requirements, dynamic growth, deep copying, allocation order, capacity and waiting lists.
+
+## Team
+
+| Member | Student number | Work split |
 | --- | --- | --- |
-| Fatemeh | 4041231032 | `Person`, `Employee`, `Document`, `NationalCard`, `Diploma`, `Student`, and README |
-| Sadra | 4041231093 | Derived error classes, `UniversitySystem`, `Dormitory`, and `main.cpp` |
+| Fatemeh | 4041231032 | Person, Employee, Document, NationalCard, Diploma, Student, README |
+| Sadra | 4041231093 | Error hierarchy, UniversitySystem, Dormitory, console integration |
 
-## Class Diagram
-
-The following diagram shows the main class relationships planned for Phase 2. The final integrated diagram may be adjusted to match the completed implementation.
+## Class relationships
 
 ```mermaid
 classDiagram
-    class Person {
-      <<abstract>>
-      -string nationalID
-      -string fullName
-      -string phoneNumber
-      +getRole() string*
-    }
-
-    class Student {
-      -Gender gender
-      -int entranceRank
-      -int majorCode
-      -Status status
-      -string studentID
-      -Document* docs[2]
-      -int documentCount
-      +addDocument(Document*) void
-      +hasValidDocuments() bool
-      +getRole() string
-    }
-
-    class Employee {
-      -string employeeCode
-      +getRole() string
-    }
-
-    class Document {
-      <<abstract>>
-      +getType() string*
-      +describe() string*
-      +isValid(Student) bool*
-      +clone() Document*
-    }
-
-    class NationalCard {
-      -string nationalID
-      +isValid(Student) bool
-      +clone() Document*
-    }
-
-    class Diploma {
-      -double gpa
-      -int graduationYear
-      +isValid(Student) bool
-      +clone() Document*
-    }
-
-    class UniversitySystem
-    class Dormitory
-    class UniversityError
-    class InvalidInputError
-    class NotFoundError
-    class OperationError
-
     Person <|-- Student
     Person <|-- Employee
     Document <|-- NationalCard
@@ -126,8 +52,8 @@ classDiagram
     UniversityError <|-- InvalidInputError
     UniversityError <|-- NotFoundError
     UniversityError <|-- OperationError
-    UniversitySystem --> Student
-    UniversitySystem --> Dormitory
+    UniversitySystem *-- Student
+    UniversitySystem *-- Dormitory
 ```
 
 ## Development Status

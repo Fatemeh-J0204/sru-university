@@ -1,6 +1,10 @@
 
 #include "Student.h"
 #include "UniversityError.h"
+#include "InvalidInputError.h"
+
+#include <ostream>
+#include <string>
 
 #include <ostream>
 #include <string>
@@ -31,6 +35,7 @@ std::string Student::generateStudentID(int majorCode)
 
 Student::Student() : Person()
 {
+    wantsDorm = false;
     gender = M;
     entranceRank = 0;
     majorCode = 0;
@@ -45,6 +50,7 @@ Student::Student() : Person()
 Student::Student(const Student& other)
     : Person(other)
 {
+    wantsDorm = other.wantsDorm;
     gender = other.gender;
     entranceRank = other.entranceRank;
     majorCode = other.majorCode;
@@ -76,37 +82,23 @@ Student& Student::operator=(const Student& other)
     if (this == &other)
         return *this;
 
-    Document* newDocs[2] = {nullptr, nullptr};
-
-    try
-    {
-        if (other.docs[0] != nullptr)
-            newDocs[0] = other.docs[0]->clone();
-
-        if (other.docs[1] != nullptr)
-            newDocs[1] = other.docs[1]->clone();
+    // Clone first so a failed copy cannot leave dangling document pointers.
+    Student copy(other);
+    Person::operator=(copy);
+    studentID.swap(copy.studentID);
+    wantsDorm = copy.wantsDorm;
+    gender = copy.gender;
+    entranceRank = copy.entranceRank;
+    majorCode = copy.majorCode;
+    status = copy.status;
+    for (int i = 0; i < 2; ++i) {
+        Document* previous = docs[i];
+        docs[i] = copy.docs[i];
+        copy.docs[i] = previous;
     }
-    catch (...)
-    {
-        delete newDocs[0];
-        delete newDocs[1];
-        throw;
-    }
-
-    delete docs[0];
-    delete docs[1];
-
-    Person::operator=(other);
-
-    gender = other.gender;
-    entranceRank = other.entranceRank;
-    majorCode = other.majorCode;
-    status = other.status;
-    studentID = other.studentID;
-
-    docs[0] = newDocs[0];
-    docs[1] = newDocs[1];
-    documentCount = other.documentCount;
+    int previousCount = documentCount;
+    documentCount = copy.documentCount;
+    copy.documentCount = previousCount;
 
     return *this;
 }
@@ -134,7 +126,7 @@ void Student::setFullName(const std::string& name)
 {
     if (name.find_first_not_of(" \t\n\r") == std::string::npos)
     {
-        throw UniversityError("Full name cannot be empty");
+        throw InvalidInputError("Full name cannot be empty");
     }
 
     Person::setFullName(name);
@@ -294,6 +286,7 @@ std::ostream& operator<<(std::ostream& os, const Student& student)
        << " | Phone: " << student.getPhoneNumber()
        << " | Rank: " << student.entranceRank
        << " | Major: " << student.majorCode
+       << " | Dorm: " << (student.wantsDorm ? "Yes" : "No")
        << " | Status: "
        << (student.status == Registered ? "Registered" :
            student.status == Confirmed ? "Confirmed" : "Rejected")
@@ -301,3 +294,6 @@ std::ostream& operator<<(std::ostream& os, const Student& student)
 
     return os;
 }
+
+void Student::setWantsDorm(bool value) { wantsDorm = value; }
+bool Student::getWantsDorm() const { return wantsDorm; }
