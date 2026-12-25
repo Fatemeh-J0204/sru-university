@@ -2,7 +2,7 @@
 
 C++11 console system for student intake, class grouping and Lavizan dormitory allocation.
 
-## Build and run
+## Build and Run
 
 From this directory on macOS or Linux:
 
@@ -55,3 +55,7 @@ classDiagram
     UniversitySystem *-- Student
     UniversitySystem *-- Dormitory
 ```
+
+## Development Status
+
+Phase 2 is being developed and integrated by the team. The final build and complete feature tests will be performed after both members' changes are integrated.

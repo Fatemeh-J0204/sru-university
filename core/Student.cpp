@@ -6,6 +6,9 @@
 #include <ostream>
 #include <string>
 
+#include <ostream>
+#include <string>
+
 int Student::majorCounters[3] = {0, 0, 0};
 
 std::string Student::generateStudentID(int majorCode)
